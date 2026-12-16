@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A question for you 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; padding: 24px; overflow: hidden;
+    background: linear-gradient(160deg, #fdeef4, #f6c9da 60%, #eab2cc); font-family: Quicksand, sans-serif; color: #7a2b50; text-align: center; }
+  main { position: relative; width: min(520px, 100%); padding: 56px 32px; border-radius: 56px;
+    background: rgba(255,255,255,.72); border: 1px solid #fff; backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 40px rgba(255,255,255,.9), 0 30px 70px rgba(138,30,84,.18); }
+  .heart { font-size: 44px; animation: beat 2s ease-in-out infinite; }
+  h1 { font: italic 600 clamp(2rem, 7.5vw, 3rem)/1.25 "Playfair Display", Georgia, serif; color: #a81e5c; margin: 20px 0 16px; text-wrap: balance; }
+  p { font-size: 1.05rem; line-height: 1.6; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center; margin-top: 36px; }
+  #yes, #no { position: relative; z-index: 3; min-width: 132px; padding: 16px 32px; border-radius: 99px; cursor: pointer;
+    font: 700 1.05rem Quicksand, sans-serif; box-shadow: inset 0 3px 8px rgba(255,255,255,.5), 0 10px 22px rgba(168,30,92,.22); }
+  #yes { background: linear-gradient(#d63a7c, #a81e5c); color: #fff; border: 1px solid #c4306e; }
+  #no { background: #fff; color: #a81e5c; border: 1px solid #efbdd3; }
+  .toy { position: fixed; z-index: 2; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
+    font-size: 18px; cursor: grab; touch-action: none; user-select: none; border: 1px solid rgba(255,255,255,.9);
+    background: radial-gradient(circle at 30% 25%, #fff 0 8%, rgba(255,255,255,.15) 30%, rgba(255,255,255,.45) 100%); }
+  .spark, .fall { position: fixed; z-index: 4; pointer-events: none; }
+  .spark { animation: spark .8s forwards; }
+  .fall { top: -40px; font-size: 22px; animation: fall 4s linear forwards; }
+  @keyframes beat { 50% { transform: scale(1.08); } }
+  @keyframes spark { to { transform: translateY(-40px) scale(.3); opacity: 0; } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(180deg); } }
+  @media (prefers-reduced-motion: reduce) { .heart { animation: none; } .fall { display: none; } }
+  /* love letter opening */
+  #cover { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 28px;
+    background: linear-gradient(160deg, #fdeef4, #eab2cc); transition: opacity .6s .9s, visibility 0s 1.5s; }
+  #env { position: relative; width: min(300px, 80vw); aspect-ratio: 3/2; border: 0; border-radius: 12px; cursor: pointer;
+    background: #e8709f; box-shadow: 0 24px 50px rgba(138,30,84,.3); perspective: 800px; }
+  #env span { position: absolute; }
+  .flap { inset: 0 0 auto; height: 60%; background: #d9568b; clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 3;
+    transform-origin: top; transition: transform .5s, z-index 0s .25s; }
+  .letter { left: 8%; right: 8%; top: 10%; height: 80%; background: #fff; border-radius: 8px; z-index: 1;
+    font-size: 40px; padding-top: 14px; transition: transform .7s .5s; }
+  .pocket { inset: 0; background: #f28bb4; border-radius: 12px; clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); z-index: 2; }
+  .seal { left: 50%; top: 58%; translate: -50% -50%; z-index: 4; font-size: 40px; transition: opacity .2s; }
+  .open .flap { transform: rotateX(180deg); z-index: 0; }
+  .open .letter { transform: translateY(-75%); }
+  .open .seal { opacity: 0; }
+  #cover.gone { opacity: 0; visibility: hidden; }
+  main { scale: .2; opacity: 0; transition: scale .8s cubic-bezier(.2,1.4,.4,1), opacity .4s; }
+  body.shown main { scale: 1; opacity: 1; }
+</style>
+</head>
+<body>
+<div id="cover">
+  <button id="env" aria-label="Open your letter"><span class="letter">💗</span><span class="pocket"></span><span class="flap"></span><span class="seal">💖</span></button>
+  <p>Inioluwa, something here has your name on it. Tap to open.</p>
+</div>
+<main>
+  <div class="heart">💖</div>
+  <h1 id="title">Will you be my girlfriend, Inioluwa?</h1>
+  <p id="note">You make ordinary days feel special. Your smile stays on my mind long after we talk, and I don't want to keep guessing what we could be. I want to choose you, care for you and keep making you laugh.</p>
+  <div class="buttons" id="buttons">
+    <button id="yes">Yes 💕</button>
+    <button id="no">No</button>
+  </div>
+</main>
+<script>
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  const lines = ["Wait, hear my heart out first 🥺", "That button is a bit shy today…", "Think of all the laughs we'd miss 🌸", "My heart is still hoping for yes 💗"];
+  let count = 0;
+
+  // "No" jumps away before it can be tapped
+  let last = 0;
+  function dodge(e) {
+    e.preventDefault();
+    if (Date.now() - last < 250) return; // one jump per tap
+    last = Date.now();
+    document.getElementById('note').textContent = lines[count++ % lines.length];
+    yes.style.transform = `scale(${1 + Math.min(count, 6) * 0.08})`;
+    const maxX = document.documentElement.clientWidth - no.offsetWidth - 16;
+    const maxY = window.innerHeight - no.offsetHeight - 16;
+    const old = no.getBoundingClientRect();
+    let x, y, tries = 0;
+    do {
+      x = 8 + Math.random() * maxX;
+      y = 8 + Math.random() * maxY;
+    } while (Math.hypot(x - old.left, y - old.top) < 120 && ++tries < 20);
+    if (no.parentNode !== document.body) document.body.appendChild(no);
+    no.style.position = 'fixed';
+    no.style.zIndex = 5;
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+  }
+  ['pointerenter', 'pointerdown', 'touchstart', 'click'].forEach(type =>
+    no.addEventListener(type, dodge, { passive: false }));
+
+  yes.onclick = () => {
+    document.getElementById('title').textContent = "Yay, Inioluwa said yes!";
+    document.getElementById('note').textContent = "You've made me so happy. I promise to treat your heart gently and to keep giving you reasons to smile. This is our beginning 💞";
+    document.getElementById('buttons').remove();
+    no.remove();
+    for (let i = 0; i < 60; i++) {
+      const h = document.createElement('span');
+      h.className = 'fall';
+      h.textContent = ['💖', '🌸', '🎀', '💕'][i % 4];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.animationDelay = Math.random() * 2 + 's';
+      document.body.appendChild(h);
+    }
+  };
+
+  // Floating toys: they drift, can be dragged and flung, and bounce off the edges
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toys = ['🤍', '💗', '🌸', '🤍', '💗', '🌸'].map(icon => {
+    const el = document.createElement('span');
+    el.className = 'toy';
+    el.textContent = icon;
+    document.body.appendChild(el);
+    const t = { el, x: Math.random() * (innerWidth - 60), y: Math.random() * (innerHeight - 60),
+      vx: calm ? 0 : Math.random() * 2 - 1, vy: calm ? 0 : Math.random() * 2 - 1, held: false };
+    el.onpointerdown = e => { t.held = true; el.setPointerCapture(e.pointerId); };
+    el.onpointermove = e => {
+      if (!t.held) return;
+      t.vx = Math.max(-8, Math.min(8, e.clientX - 25 - t.x));
+      t.vy = Math.max(-8, Math.min(8, e.clientY - 25 - t.y));
+      t.x = e.clientX - 25; t.y = e.clientY - 25;
+    };
+    el.onpointerup = el.onpointercancel = () => { t.held = false; };
+    return t;
+  });
+
+  function move() {
+    toys.forEach(t => {
+      if (!t.held) {
+        t.x += t.vx; t.y += t.vy;
+        if (Math.abs(t.vx) > 1) t.vx *= .98;
+        if (Math.abs(t.vy) > 1) t.vy *= .98;
+        if (t.x < 0 || t.x > innerWidth - 56) { t.vx *= -1; t.x = Math.max(0, Math.min(t.x, innerWidth - 56)); }
+        if (t.y < 0 || t.y > innerHeight - 60) { t.vy *= -1; t.y = Math.max(0, Math.min(t.y, innerHeight - 60)); }
+      }
+      t.el.style.left = t.x + 'px';
+      t.el.style.top = t.y + 'px';
+    });
+    requestAnimationFrame(move);
+  }
+  move();
+
+  // A little heart wherever she taps
+  addEventListener('pointerdown', e => {
+    const h = document.createElement('span');
+    h.className = 'spark';
+    h.textContent = '💗';
+    h.style.left = e.clientX - 10 + 'px';
+    h.style.top = e.clientY - 20 + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 800);
+  });
+
+  document.getElementById('env').onclick = function () {
+    this.classList.add('open');
+    document.getElementById('cover').classList.add('gone');
+    setTimeout(() => document.body.classList.add('shown'), 1100);
+  };
+</script>
+</body>
+</html>
